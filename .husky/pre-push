@@ -6,5 +6,6 @@ if [ -z "${SP_MISE_ENV:-}" ] && command -v mise >/dev/null 2>&1; then
   # Set here too: mise skips its [env] when mise.toml is not trusted.
   SP_MISE_ENV=1 exec mise exec -- sh -e "$0"
 fi
-npm run test:affected
+# A full run takes 15 minutes or more, so it is left to CI.
+npm run test:affected -- --skip-full
 npm run packages:test
