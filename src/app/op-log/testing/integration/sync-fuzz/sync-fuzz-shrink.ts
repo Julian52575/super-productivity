@@ -2,7 +2,7 @@ import { FuzzStep } from './sync-fuzz-actions';
 import { FuzzOptions, FuzzResult, runFuzz } from './sync-fuzz-runner';
 
 /**
- * Karma drops a browser that reports nothing for 30 s (browserNoActivityTimeout);
+ * Karma drops a browser that reports nothing for 75 s (browserNoActivityTimeout);
  * a shrink runs one `it` far longer, so report a heartbeat through the client.
  */
 export const keepKarmaAlive = (tick: number): void => {

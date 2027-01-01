@@ -1,2 +1,23 @@
+# Local development tools: `mise trust`, then `mise run setup` once.
+# The Node version comes from .nvmrc, the same file CI reads.
 [settings]
 idiomatic_version_file_enable_tools = ["node", "npm"]
+
+[tools]
+actionlint = "1.7.12"
+
+# For the unit tests: the major version of CI's runner image.
+[tools."http:chrome"]
+version = "159.0.8154.112"
+os = ["linux/x64"]
+url = "https://storage.googleapis.com/chrome-for-testing-public/{{version}}/linux64/chrome-linux64.zip"
+
+[env]
+# Lets the pre-push hook see that it already runs inside mise.
+SP_MISE_ENV = "1"
+# `tools = true`: the script needs node on the PATH.
+_.source = { path = "tools/mise-env.sh", tools = true }
+
+[tasks.setup]
+description = "Install the npm packages and the browser that the E2E tests use"
+run = ["npm ci", "npx playwright install chromium"]
