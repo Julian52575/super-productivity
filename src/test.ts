@@ -87,7 +87,9 @@ if (asyncActionProto && typeof asyncActionProto.execute === 'function') {
 }
 
 beforeAll(() => {
-  jasmine.DEFAULT_TIMEOUT_INTERVAL = 2000;
+  // A busy machine runs the slowest sync specs past 2s, and one timed-out spec
+  // breaks the ones after it.
+  jasmine.DEFAULT_TIMEOUT_INTERVAL = 10000;
 });
 
 // loadIcalModule() lazy-loads ical.js with a native import(), which fakeAsync
