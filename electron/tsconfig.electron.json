@@ -41,6 +41,9 @@
       ],
       "@sp/sync-providers/log": ["../packages/sync-providers/dist/log.d.ts"],
       "@sp/sync-providers/onedrive": ["../packages/sync-providers/dist/onedrive.d.ts"],
+      "@sp/sync-providers/google-drive": [
+        "../packages/sync-providers/dist/google-drive.d.ts"
+      ],
       "@sp/keyboard-config": ["../electron/shared-with-frontend/keyboard-config.model.ts"]
     }
   },

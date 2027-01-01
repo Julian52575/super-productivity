@@ -4,6 +4,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SyncCycleGuardService } from '../../op-log/sync/sync-cycle-guard.service';
 import { SYNC_WAIT_TIMEOUT_MS } from './sync.const';
 import { BehaviorSubject, firstValueFrom, map, of } from 'rxjs';
+import { SyncProviderAuthService } from './sync-provider-auth.service';
 import { SyncWrapperService } from './sync-wrapper.service';
 import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
 import { OperationLogSyncService } from '../../op-log/sync/operation-log-sync.service';
@@ -49,6 +50,7 @@ import {
   ForceUploadFailedError,
   ForceUploadPendingOpsError,
   HttpNotOkAPIError,
+  SignInRequiredSPError,
   IncompleteRemoteOperationsError,
   FileSyncTargetChangedError,
   UnsupportedMultiEntityConflictError,
@@ -2763,6 +2765,32 @@ describe('SyncWrapperService', () => {
         );
       });
 
+      (['USE_LOCAL', 'USE_REMOTE'] as const).forEach((choice) => {
+        it(`should renew an expired sign-in after ${choice}`, async () => {
+          const renew = spyOn(
+            TestBed.inject(SyncProviderAuthService),
+            'configureIfNecessary',
+          ).and.resolveTo({ wasConfigured: true });
+          mockSyncService.downloadRemoteOps.and.rejectWith(
+            new LocalDataConflictError(2, { tasks: [] }, { clientB: 3 }),
+          );
+          mockMatDialog.open.and.returnValue({
+            afterClosed: () => of(choice),
+          } as any);
+          const expired = new SignInRequiredSPError();
+          mockSyncService.forceUploadLocalState = jasmine
+            .createSpy('forceUploadLocalState')
+            .and.rejectWith(expired);
+          mockSyncService.forceDownloadRemoteState = jasmine
+            .createSpy('forceDownloadRemoteState')
+            .and.rejectWith(expired);
+
+          expect(await service.sync()).toBe('HANDLED_ERROR');
+          expect(renew).toHaveBeenCalledTimes(1);
+          expect(mockSnackService.open).not.toHaveBeenCalled();
+        });
+      });
+
       it('should translate a typed force-upload failure during conflict resolution', async () => {
         const conflictError = new LocalDataConflictError(
           2,
@@ -3014,6 +3042,23 @@ describe('SyncWrapperService', () => {
         type: 'ERROR',
         translateParams: { err: 'Some unexpected error' },
       });
+    });
+
+    it('should renew an expired sign-in after a force upload', async () => {
+      const renew = spyOn(
+        TestBed.inject(SyncProviderAuthService),
+        'configureIfNecessary',
+      ).and.resolveTo({ wasConfigured: true });
+      (window.confirm as jasmine.Spy).and.returnValue(true);
+      mockSyncService.forceUploadLocalState = jasmine
+        .createSpy('forceUploadLocalState')
+        .and.rejectWith(new SignInRequiredSPError());
+
+      await service.forceUpload();
+
+      expect(mockSyncService.forceUploadLocalState).toHaveBeenCalledTimes(1);
+      expect(renew).toHaveBeenCalledTimes(1);
+      expect(mockSnackService.open).not.toHaveBeenCalled();
     });
 
     it('should translate FORCE_UPLOAD failures raised during op-log sync', async () => {

@@ -27,7 +27,8 @@ retained operation tail. Vector clocks detect causal order and concurrent edits.
 The v2/v3 envelopes are common adapter formats, not a common physical write
 guarantee. Dropbox and OneDrive can enforce API compare-and-swap (CAS), while
 WebDAV/Nextcloud is atomic only when the server supplies strong ETags; weak or
-missing ETags fall back to a best-effort check. LocalFile likewise has a
+missing ETags fall back to a best-effort check. Google Drive has no conditional
+write, so its revision check is best effort too. LocalFile likewise has a
 best-effort read/check/write race and is single-writer/backup-only.
 
 ## Start here

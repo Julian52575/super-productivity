@@ -1,13 +1,18 @@
 import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { HttpNotOkAPIError } from '../../op-log/core/errors/sync-errors';
-import { SyncProviderId } from '../../op-log/sync-exports';
+import {
+  HttpNotOkAPIError,
+  SignInRequiredSPError,
+} from '../../op-log/core/errors/sync-errors';
+import { SyncProviderBase, SyncProviderId } from '../../op-log/sync-exports';
+import type { PrivateCfgByProviderId } from '../../op-log/core/types/sync.types';
 import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
 import { SnackService } from '../../core/snack/snack.service';
 import { SyncLog } from '../../core/log';
 import { T } from '../../t.const';
 import { getErrorTxt } from '../../util/get-error-text';
 import { escapeHtml } from '../../util/escape-html';
+import { SignInPopupBlockedError } from './google-drive-sign-in.util';
 import { DialogGetAndEnterAuthCodeComponent } from './dialog-get-and-enter-auth-code/dialog-get-and-enter-auth-code.component';
 
 /**
@@ -23,6 +28,7 @@ export class SyncProviderAuthService {
   private _providerManager = inject(SyncProviderManager);
   private _matDialog = inject(MatDialog);
   private _snackService = inject(SnackService);
+  private _isSignInHintShown = false;
 
   async configureIfNecessary(
     providerId: SyncProviderId,
@@ -45,8 +51,14 @@ export class SyncProviderAuthService {
     }
 
     try {
-      const { authUrl, codeVerifier, verifyCodeChallenge } =
+      const { authUrl, codeVerifier, verifyCodeChallenge, signIn } =
         await provider.getAuthHelper();
+      if (signIn) {
+        const r = await signIn();
+        return r
+          ? this._saveAuth(provider, r, force, onConfigured)
+          : { wasConfigured: false };
+      }
       if (authUrl && codeVerifier && verifyCodeChallenge) {
         const authCode = await this._matDialog
           .open(DialogGetAndEnterAuthCodeComponent, {
@@ -60,22 +72,7 @@ export class SyncProviderAuthService {
           .toPromise();
         if (authCode) {
           const r = await verifyCodeChallenge(authCode);
-          // Preserve existing config (especially encryptKey) when updating auth
-          const existingConfig = await provider.privateCfg.load();
-          await this._providerManager.setProviderConfig(provider.id, {
-            ...existingConfig,
-            ...r,
-          });
-          // Only a forced re-auth needs its own sync. Otherwise the settings dialog
-          // syncs after saving; syncing earlier would run without a saved provider
-          // while the user is still answering the encryption question.
-          if (force) {
-            // NOTE: exec sync afterward; promise not awaited
-            setTimeout(() => {
-              onConfigured();
-            }, 1000);
-          }
-          return { wasConfigured: true };
+          return this._saveAuth(provider, r, force, onConfigured);
         } else {
           return { wasConfigured: false };
         }
@@ -101,7 +98,9 @@ export class SyncProviderAuthService {
       // so it is self-diagnosable.
       let msg: string;
       let translateParams: { [key: string]: string } | undefined;
-      if (isTokenExchangeError && providerId === SyncProviderId.OneDrive) {
+      if (error instanceof SignInPopupBlockedError) {
+        msg = T.F.SYNC.S.SIGN_IN_POPUP_BLOCKED;
+      } else if (isTokenExchangeError && providerId === SyncProviderId.OneDrive) {
         // Links the website page built from docs/wiki/2.09-Configure-Sync-Backend.md
         msg = T.F.SYNC.S.ONEDRIVE_AUTH_FAILED;
         translateParams = { error: httpErr?.detail || getErrorTxt(error) };
@@ -127,5 +126,66 @@ export class SyncProviderAuthService {
       return { wasConfigured: false };
     }
     return { wasConfigured: false };
+  }
+
+  /**
+   * Handles a sign-in that only the user can renew (Google Drive, hourly). A sync the
+   * user started signs in right away; a background sync must not open a popup, so it
+   * offers that once and then only shows the error status.
+   * Returns `false` for any other error.
+   */
+  renewIfExpired(
+    error: unknown,
+    isUserTriggered: boolean,
+    onConfigured: () => void,
+  ): boolean {
+    if (!(error instanceof SignInRequiredSPError)) {
+      return false;
+    }
+    const providerId = this._providerManager.getActiveProvider()?.id;
+    if (!providerId) {
+      return false;
+    }
+    this._providerManager.setSyncStatus('ERROR');
+    const signIn = (): void => {
+      void this.configureIfNecessary(providerId, true, onConfigured);
+    };
+    if (isUserTriggered) {
+      signIn();
+    } else if (!this._isSignInHintShown) {
+      this._isSignInHintShown = true;
+      this._snackService.open({
+        msg: T.F.SYNC.S.SIGN_IN_EXPIRED,
+        type: 'ERROR',
+        actionFn: signIn,
+        actionStr: T.F.SYNC.S.BTN_SIGN_IN,
+      });
+    }
+    return true;
+  }
+
+  private async _saveAuth(
+    provider: SyncProviderBase<SyncProviderId>,
+    auth: object,
+    force: boolean,
+    onConfigured: () => void,
+  ): Promise<{ wasConfigured: boolean }> {
+    // Preserve existing config (especially encryptKey) when updating auth
+    const existingConfig = await provider.privateCfg.load();
+    await this._providerManager.setProviderConfig(provider.id, {
+      ...existingConfig,
+      ...auth,
+    } as PrivateCfgByProviderId<SyncProviderId>);
+    this._isSignInHintShown = false;
+    // Only a forced re-auth needs its own sync. Otherwise the settings dialog
+    // syncs after saving; syncing earlier would run without a saved provider
+    // while the user is still answering the encryption question.
+    if (force) {
+      // NOTE: exec sync afterward; promise not awaited
+      setTimeout(() => {
+        onConfigured();
+      }, 1000);
+    }
+    return { wasConfigured: true };
   }
 }

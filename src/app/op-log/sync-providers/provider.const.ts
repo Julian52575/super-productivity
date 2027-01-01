@@ -2,6 +2,7 @@
 export enum SyncProviderId {
   'Dropbox' = 'Dropbox',
   'OneDrive' = 'OneDrive',
+  'GoogleDrive' = 'GoogleDrive',
   'WebDAV' = 'WebDAV',
   'LocalFile' = 'LocalFile',
   'SuperSync' = 'SuperSync',
@@ -16,6 +17,7 @@ export enum SyncProviderId {
 export const OAUTH_SYNC_PROVIDERS: ReadonlySet<SyncProviderId> = new Set([
   SyncProviderId.Dropbox,
   SyncProviderId.OneDrive,
+  SyncProviderId.GoogleDrive,
 ]);
 
 /**

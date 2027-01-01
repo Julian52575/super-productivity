@@ -58,6 +58,7 @@ describe('operation-sync utility', () => {
         SyncProviderId.Dropbox,
         SyncProviderId.WebDAV,
         SyncProviderId.OneDrive,
+        SyncProviderId.GoogleDrive,
         SyncProviderId.LocalFile,
         SyncProviderId.Nextcloud,
       ]);
