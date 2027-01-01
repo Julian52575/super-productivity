@@ -16,19 +16,32 @@ inputs:
     description: 'Tags excluded from the regular suite (same filter as `npm run e2e`)'
     required: false
     default: '@supersync|@webdav'
+  only:
+    description: 'Comma-separated spec files (relative to e2e/tests) to run; empty runs the whole suite'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
   steps:
     - name: List shard specs
+      id: list
       shell: bash
       env:
         SHARD: ${{ inputs.shard }}
         SHARDS: ${{ inputs.shards }}
         GREP_INVERT: ${{ inputs.grep-invert }}
-      run: node tools/e2e-shard.js --grep-invert "$GREP_INVERT" --shards "$SHARDS" --shard "$SHARD" --out .tmp/e2e-shard.txt --count-out .tmp/e2e-shard.count
+        ONLY: ${{ inputs.only }}
+      run: |
+        node tools/e2e-shard.js --grep-invert "$GREP_INVERT" --shards "$SHARDS" --shard "$SHARD" --only "$ONLY" --out .tmp/e2e-shard.txt --count-out .tmp/e2e-shard.count
+        if [ -s .tmp/e2e-shard.txt ]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::notice::No regular E2E specs in this shard (sync-server specs do not run here)."
+        fi
 
     - name: Test E2E
+      if: ${{ steps.list.outputs.run == 'true' }}
       shell: bash
       env:
         PLAYWRIGHT_JUNIT_OUTPUT_FILE: .tmp/e2e-test-results/junit-e2e-${{ inputs.shard }}.xml
@@ -38,6 +51,7 @@ runs:
     # Playwright passes a --test-list run that found no tests, so compare
     # the report with the count the shard tool listed.
     - name: Check every listed test ran
+      if: ${{ steps.list.outputs.run == 'true' }}
       shell: bash
       env:
         JUNIT: .tmp/e2e-test-results/junit-e2e-${{ inputs.shard }}.xml
