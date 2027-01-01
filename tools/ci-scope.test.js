@@ -78,7 +78,7 @@ test('code that never reaches the web app runs nothing', () => {
 });
 
 test('spec-only changes run just those specs', () => {
-  const s = scope([SPEC, 'docs/a.md', 'electron/main.ts']);
+  const s = scope([SPEC, 'docs/repository-map.md', 'electron/main.ts']);
   assert.deepEqual([s.code, s.app, s.e2e], [true, false, true]);
   assert.deepEqual([s.specs, s.shards], [['boards/boards.spec.ts'], [1]]);
 });
