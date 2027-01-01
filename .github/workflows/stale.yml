@@ -14,3 +14,4 @@ jobs:
           stale-issue-message: 'This issue has not received any updates in 180 days. Please comment, if this still relevant!'
           stale-pr-message: 'This PR has not received any updates in 180 days. Please comment, if this still relevant!'
           days-before-pr-close: -1
+# Timing probe for #5, not meant to be merged.
