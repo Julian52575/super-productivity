@@ -39,6 +39,8 @@ jobs:
       # The service worker manifest holds absolute paths, so it needs the sub-path.
       - name: Build Frontend for Web
         env:
+          # Public value that ends up in the bundle: a repository variable, not a secret.
+          GOOGLE_DRIVE_CLIENT_ID: ${{ vars.GOOGLE_DRIVE_CLIENT_ID }}
           REPO_NAME: ${{ github.event.repository.name }}
         run: npm run buildFrontend:prodWeb -- --base-href "/$REPO_NAME/"
 

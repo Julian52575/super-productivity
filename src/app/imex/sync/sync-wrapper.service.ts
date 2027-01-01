@@ -896,6 +896,7 @@ export class SyncWrapperService {
       }
 
       if (
+        this._providerAuth.renewIfExpired(error, isUserTriggered, () => this.sync()) ||
         showSetupHint(error, isUserTriggered, this._snackService, this._providerManager)
       ) {
         return 'HANDLED_ERROR';
@@ -1373,7 +1374,9 @@ export class SyncWrapperService {
         );
         SyncLog.log('SyncWrapperService: Force upload complete');
       } catch (error) {
-        if (error instanceof FileSyncTargetChangedError) {
+        if (this._providerAuth.renewIfExpired(error, true, () => this.sync())) {
+          // Only signs in: the user decides again whether to overwrite.
+        } else if (error instanceof FileSyncTargetChangedError) {
           // The file target switched during the force upload; the guarded write
           // was abandoned before it could hit the new target. Self-healing like
           // the main sync path — report UNKNOWN_OR_CHANGED (no error snack) so
@@ -1619,6 +1622,9 @@ export class SyncWrapperService {
       this._providerManager.setSyncStatus('IN_SYNC');
       return SyncStatus.InSync;
     } catch (resolutionError) {
+      if (this._providerAuth.renewIfExpired(resolutionError, true, () => this.sync())) {
+        return 'HANDLED_ERROR';
+      }
       if (resolutionError instanceof FileSyncTargetChangedError) {
         // Target switched during USE_LOCAL force upload; the guarded write was
         // abandoned. Self-heal silently (UNKNOWN_OR_CHANGED) like the main sync
@@ -1650,10 +1656,7 @@ export class SyncWrapperService {
         });
         return 'HANDLED_ERROR';
       }
-      SyncLog.err(
-        'SyncWrapperService: Error during conflict resolution:',
-        resolutionError,
-      );
+      SyncLog.err('SyncWrapperService: Conflict resolution failed:', resolutionError);
       this._providerManager.setSyncStatus('ERROR');
       this._snackService.open({
         msg:

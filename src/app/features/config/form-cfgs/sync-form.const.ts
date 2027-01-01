@@ -37,6 +37,7 @@ import {
   HAS_OFFICIAL_ONEDRIVE_CLIENT_ID,
   IS_ONEDRIVE_SUPPORTED,
 } from '../../../imex/sync/onedrive-auth-mode.const';
+import { IS_GOOGLE_DRIVE_SUPPORTED } from '../../../imex/sync/google-drive-auth.const';
 
 const DEFAULT_SUPER_SYNC_BASE_URL =
   BUNDLED_SYNC_SERVER_BASE_URL ?? SUPER_SYNC_DEFAULT_BASE_URL;
@@ -201,6 +202,9 @@ export const SYNC_FORM: ConfigFormSection<SyncConfig> = {
         options: [
           { label: 'SuperSync (Beta)', value: SyncProviderId.SuperSync },
           { label: SyncProviderId.Dropbox, value: SyncProviderId.Dropbox },
+          ...(IS_GOOGLE_DRIVE_SUPPORTED
+            ? [{ label: 'Google Drive', value: SyncProviderId.GoogleDrive }]
+            : []),
           { label: 'Nextcloud', value: SyncProviderId.Nextcloud },
           ...(IS_ONEDRIVE_SUPPORTED
             ? [
@@ -405,6 +409,20 @@ export const SYNC_FORM: ConfigFormSection<SyncConfig> = {
           templateOptions: {
             tag: 'p',
             text: T.F.SYNC.FORM.DROPBOX.INFO_TEXT,
+          },
+        },
+      ],
+    },
+    {
+      hideExpression: (m, v, field) =>
+        isNotSyncProvider(field, 1, SyncProviderId.GoogleDrive),
+      resetOnHide: false,
+      fieldGroup: [
+        {
+          type: 'tpl',
+          templateOptions: {
+            tag: 'p',
+            text: T.F.SYNC.FORM.GOOGLE_DRIVE.INFO_TEXT,
           },
         },
       ],

@@ -25,7 +25,7 @@ const CLEARABLE_FIELDS = ['loginName', 'deviceName'] as const satisfies readonly
 )[];
 
 // Maps sync providers to their corresponding form field in SyncConfig
-// Dropbox is null because it doesn't store settings in the form (uses OAuth)
+// Dropbox and Google Drive are null: they store no settings in the form (OAuth)
 export const PROP_MAP_TO_FORM = {
   [SyncProviderId.LocalFile]: 'localFileSync',
   [SyncProviderId.WebDAV]: 'webDav',
@@ -33,6 +33,7 @@ export const PROP_MAP_TO_FORM = {
   [SyncProviderId.Nextcloud]: 'nextcloud',
   [SyncProviderId.OneDrive]: 'oneDrive',
   [SyncProviderId.Dropbox]: null,
+  [SyncProviderId.GoogleDrive]: null,
 } as const satisfies Record<SyncProviderId, keyof SyncConfig | null>;
 
 // Ensures all required fields have empty string defaults to prevent undefined/null errors
@@ -113,6 +114,9 @@ const PROVIDER_FIELD_DEFAULTS: Record<
     encryptKey: '',
   },
   [SyncProviderId.Dropbox]: {
+    encryptKey: '',
+  },
+  [SyncProviderId.GoogleDrive]: {
     encryptKey: '',
   },
   [SyncProviderId.OneDrive]: {

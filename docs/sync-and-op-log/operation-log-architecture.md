@@ -796,6 +796,9 @@ supplies revision/ETag CAS and a synthetic content hash on the best-effort
 fallbacks:
 
 - Dropbox revisions and OneDrive ETags enforce atomic conditional replacement.
+- Google Drive's `headRevisionId` is compared right before the write. Drive API v3
+  has no conditional write, so this is best effort: two writes within that moment
+  can overwrite each other.
 - WebDAV/Nextcloud can enforce atomic replacement when a read returns a strong
   ETag, which the upload sends as `If-Match`. Without a strong ETag, `rev` falls
   back to a content hash; the pre-upload GET detects an already-stale writer but

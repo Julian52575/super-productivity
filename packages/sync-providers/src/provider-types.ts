@@ -13,6 +13,16 @@ export interface SyncProviderAuthHelper {
     expiresAt: number;
     accountId?: string;
   }>;
+
+  /**
+   * For providers that sign in without an auth code: opens the sign-in itself and
+   * resolves to the config to store, or to `null` when the user cancels.
+   */
+  signIn?(): Promise<{
+    accessToken: string;
+    expiresAt: number;
+    accountId?: string;
+  } | null>;
 }
 
 export interface SyncProviderBase<

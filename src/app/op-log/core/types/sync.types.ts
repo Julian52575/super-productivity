@@ -74,12 +74,14 @@ import type { LocalFileSyncPrivateCfg as PackageLocalFileSyncPrivateCfg } from '
 import type { NextcloudPrivateCfg, WebdavPrivateCfg } from '@sp/sync-providers/webdav';
 import type { SuperSyncPrivateCfg } from '@sp/sync-providers/super-sync';
 import type { OneDrivePrivateCfg } from '@sp/sync-providers/onedrive';
+import type { GoogleDrivePrivateCfg } from '@sp/sync-providers/google-drive';
 
 export type LocalFileSyncPrivateCfg = PackageLocalFileSyncPrivateCfg;
 
 export type SyncProviderPrivateCfg =
   | DropboxPrivateCfg
   | OneDrivePrivateCfg
+  | GoogleDrivePrivateCfg
   | WebdavPrivateCfg
   | SuperSyncPrivateCfg
   | LocalFileSyncPrivateCfg
@@ -94,11 +96,13 @@ export type PrivateCfgByProviderId<T extends SyncProviderId> =
         ? DropboxPrivateCfg
         : T extends SyncProviderId.OneDrive
           ? OneDrivePrivateCfg
-          : T extends SyncProviderId.SuperSync
-            ? SuperSyncPrivateCfg
-            : T extends SyncProviderId.Nextcloud
-              ? NextcloudPrivateCfg
-              : never;
+          : T extends SyncProviderId.GoogleDrive
+            ? GoogleDrivePrivateCfg
+            : T extends SyncProviderId.SuperSync
+              ? SuperSyncPrivateCfg
+              : T extends SyncProviderId.Nextcloud
+                ? NextcloudPrivateCfg
+                : never;
 
 // ============================================================================
 // Current Provider Config (for observable emissions)

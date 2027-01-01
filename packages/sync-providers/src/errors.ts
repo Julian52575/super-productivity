@@ -14,6 +14,7 @@ export {
   PotentialCorsError,
   RemoteFileChangedUnexpectedly,
   RemoteFileNotFoundAPIError,
+  SignInRequiredSPError,
   TooManyRequestsAPIError,
   UploadRevToMatchMismatchAPIError,
   WebDavNativeRequestError,

@@ -251,6 +251,18 @@ export class WebDavNativeRequestError extends Error {
   }
 }
 
+/**
+ * The sign-in expired or lacks a permission, and only the user can renew it. Unlike
+ * `AuthFailSPError`, it asks for one click and keeps the stored config.
+ */
+export class SignInRequiredSPError extends Error {
+  override name = 'SignInRequiredSPError';
+
+  constructor() {
+    super('Sign-in required');
+  }
+}
+
 export class AuthFailSPError extends AdditionalLogErrorBase {
   override name = 'AuthFailSPError';
 }

@@ -189,8 +189,7 @@ export class FileBasedSyncAdapterService {
    * the pre-check actually saves the full-file download) AND returns a rev that
    * changes IFF the file content changes (so an unchanged rev is a sound "nothing
    * new" signal):
-   * - Dropbox: content rev from files/get_metadata (metadata-only).
-   * - OneDrive: eTag from item metadata (metadata-only).
+   * Dropbox: content rev; OneDrive: item eTag; Google Drive: headRevisionId.
    *
    * WebDAV and LocalFile are deliberately excluded: their `getFileRev` performs a
    * FULL-body read (no bandwidth saved on an unchanged rev, and a changed rev would
@@ -205,6 +204,7 @@ export class FileBasedSyncAdapterService {
   private readonly _REV_PRECHECK_PROVIDERS: ReadonlySet<SyncProviderId> = new Set([
     SyncProviderId.Dropbox,
     SyncProviderId.OneDrive,
+    SyncProviderId.GoogleDrive,
   ]);
 
   /** Cache for downloaded sync data within a sync cycle (avoids redundant downloads) */

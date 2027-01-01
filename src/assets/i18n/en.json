@@ -1492,6 +1492,9 @@
           "SETUP_ENCRYPTION_TITLE": "Encrypt before first upload?",
           "SETUP_SKIP_ENCRYPTION_BTN": "Skip"
         },
+        "GOOGLE_DRIVE": {
+          "INFO_TEXT": "Saving your settings opens Google sign-in. Your data is stored in a folder that the app creates in your Google Drive, and the app cannot see your other files. Google asks you to sign in again about every hour. Avoid syncing two devices at the same moment."
+        },
         "GOOGLE": {
           "L_SYNC_FILE_NAME": "Sync File Name"
         },
@@ -1684,6 +1687,7 @@
         "BTN_FORCE_OVERWRITE": "Force Overwrite",
         "BTN_FREE_UP_SPACE": "Free up space",
         "BTN_RESOLVE_CONFLICT": "Resolve…",
+        "BTN_SIGN_IN": "Sign in",
         "CHANGE_PASSWORD_FAILED": "Failed to change password: {{message}}",
         "CLOCK_DRIFT_WARNING": "<strong>WARNING:</strong> Your device clock appears to be off by {{minutes}} minutes. This may cause sync issues. Turn on automatic date and time in your device settings.",
         "COMPACTION_FAILED": "Database cleanup failed. App may slow down.",
@@ -1751,6 +1755,8 @@
         "RESTORE_SUCCESS": "Data restored successfully",
         "SERVER_MIGRATION_VALIDATION_FAILED": "Could not migrate data to server - local data validation failed. Please try importing a backup.",
         "SERVER_STORAGE_FULL": "Sync storage is full. Changes on this device are saved but no longer sync. Freeing up space keeps everything on this device and clears the old sync history on the server.",
+        "SIGN_IN_EXPIRED": "Your sync sign-in has expired. Changes are saved on this device and sync after you sign in.",
+        "SIGN_IN_POPUP_BLOCKED": "The browser blocked the sign-in window. Allow pop-ups for this site, then try again.",
         "SPLIT_FORMAT_ENABLE_SETTING": "This sync folder was upgraded to the split-file format. Turn on Surgical sync in Sync settings to continue.",
         "STORAGE_RECOVERED_AFTER_COMPACTION": "Storage was running low. Old data cleaned up successfully.",
         "SUCCESS_DOWNLOAD": "Synced data from remote",
