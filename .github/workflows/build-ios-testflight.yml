@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 name: iOS TestFlight Build on Label
 
 # This is the untrusted half of the public TestFlight pipeline. It intentionally

@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 name: Publish Plugin API Types
 
 # Publishes @super-productivity/plugin-api to npm on every stable release,

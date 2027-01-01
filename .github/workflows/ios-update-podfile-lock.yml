@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 # Regenerates ios/App/Podfile.lock on a macOS runner, for maintainers without a Mac.
 # Needed after Capacitor plugin bumps change a trunk pod's version constraint.
 # Download the result: gh run download <run-id> -n podfile-lock -D ios/App

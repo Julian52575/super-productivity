@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 name: Issue Reproduce
 
 # A maintainer applies the `needs repro` label; Claude Code tries to turn the

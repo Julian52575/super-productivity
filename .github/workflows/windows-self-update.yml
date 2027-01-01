@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 name: Windows Self-Update
 
 # Installs this branch as version 1.0.0 and lets it update itself to the newest
