@@ -148,8 +148,16 @@ test('non-TS resources nothing imports force a full run, translations do not', (
 });
 
 test('parses --base in both forms and rejects unknown arguments', () => {
-  assert.deepEqual(parseArgs(['--base', 'dev', '--list']), { base: 'dev', list: true });
-  assert.deepEqual(parseArgs(['--base=dev']), { base: 'dev', list: false });
+  assert.deepEqual(parseArgs(['--base', 'dev', '--list']), {
+    base: 'dev',
+    list: true,
+    skipFull: false,
+  });
+  assert.deepEqual(parseArgs(['--base=dev', '--skip-full']), {
+    base: 'dev',
+    list: false,
+    skipFull: true,
+  });
   for (const argv of [['--base'], ['--base='], ['--base', '--list'], ['--lst']]) {
     assert.throws(() => parseArgs(argv));
   }
@@ -172,6 +180,15 @@ test('CLI handles deleted global resources and specs', () => {
     delete env[name];
   }
   const git = (...args) => execFileSync('git', args, { cwd: directory, env });
+  const runCli = (...args) =>
+    spawnSync(process.execPath, ['tools/test-affected.js', '--base', 'HEAD', ...args], {
+      cwd: directory,
+      encoding: 'utf8',
+      env: {
+        ...env,
+        NODE_PATH: path.dirname(path.dirname(require.resolve('typescript/package.json'))),
+      },
+    });
   try {
     write(
       'tools/test-affected.js',
@@ -218,20 +235,7 @@ test('CLI handles deleted global resources and specs', () => {
       const target = path.join(directory, file);
       const original = fs.readFileSync(target);
       fs.unlinkSync(target);
-      const result = spawnSync(
-        process.execPath,
-        ['tools/test-affected.js', '--base', 'HEAD', '--list'],
-        {
-          cwd: directory,
-          encoding: 'utf8',
-          env: {
-            ...env,
-            NODE_PATH: path.dirname(
-              path.dirname(require.resolve('typescript/package.json')),
-            ),
-          },
-        },
-      );
+      const result = runCli('--list');
       assert.equal(result.status, 0, result.stderr);
       if (file.endsWith('.spec.ts')) {
         assert.match(result.stdout, /0 affected spec files/, result.stdout);
@@ -243,6 +247,16 @@ test('CLI handles deleted global resources and specs', () => {
       }
       fs.writeFileSync(target, original);
     }
+
+    // --skip-full drops only full runs; the fixture has no `ng` to start.
+    fs.appendFileSync(path.join(directory, 'src/helper.ts'), '// changed');
+    const targeted = runCli('--skip-full', '--list');
+    assert.match(targeted.stdout, /1 affected spec files/);
+    assert.doesNotMatch(targeted.stdout, /Skipped/);
+    fs.appendFileSync(path.join(directory, 'package.json'), '\n');
+    const full = runCli('--skip-full');
+    assert.equal(full.status, 0, full.stderr);
+    assert.match(full.stdout, /Full run: package\.json changed\nSkipped/);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }

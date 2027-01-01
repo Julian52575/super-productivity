@@ -4,7 +4,8 @@
  * the merge base with master — a fast local pre-check, NOT a replacement for
  * `npm test`: CI still runs everything.
  *
- * Usage: npm run test:affected [-- --base <ref>] [-- --list]
+ * Usage: npm run test:affected [-- --base <ref>] [-- --list] [-- --skip-full]
+ *   --skip-full: leave a full run to CI (the pre-push hook uses this)
  *
  * shortcut: static import graph only — anything not visible as an import
  * (karma/test setup, assets loaded over HTTP, configs) falls back to a full run.
@@ -32,7 +33,7 @@ const SETUP_FILES = ['src/test.ts', 'src/polyfills.ts'];
 // are excluded: specs only import en.json directly, which the graph follows,
 // and never load other locales.
 const UNTRACKED_RESOURCE_RE = /^src\/(?!assets\/i18n\/).*\.(html|json|scss)$/;
-const FLAGS = new Set(['--base', '--list']);
+const FLAGS = new Set(['--base', '--list', '--skip-full']);
 // Changes here affect every spec (build/test setup) or are invisible to the graph.
 const RUN_ALL_RE =
   /^(angular\.json|package(-lock)?\.json|tsconfig[^/]*\.json|src\/(test|polyfills)\.ts|src\/karma\.conf\.js|src\/tsconfig[^/]*\.json)$/;
@@ -151,13 +152,14 @@ const classifyChanges = (changed, fileSet) => {
 const parseIncludeGlobs = (script) =>
   [...script.matchAll(/--include='([^']+)'/g)].map((m) => m[1]);
 
-/** Parses `--base <ref>`, `--base=<ref>` and `--list`; rejects anything else. */
+/** Parses `--base <ref>`, `--base=<ref>`, `--list` and `--skip-full`; rejects anything else. */
 const parseArgs = (argv) => {
-  const args = { base: null, list: false };
+  const args = { base: null, list: false, skipFull: false };
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i].split(/=(.*)/s);
     if (!FLAGS.has(flag)) throw new Error(`unknown argument ${argv[i]}`);
     if (flag === '--list') args.list = true;
+    if (flag === '--skip-full') args.skipFull = true;
     if (flag !== '--base') continue;
     args.base = inline ?? argv[++i];
     if (!args.base || args.base.startsWith('--')) {
@@ -199,7 +201,7 @@ const runNg = (tz, specs) => {
 };
 
 const main = () => {
-  const { base: baseRef, list: listOnly } = parseArgs(process.argv.slice(2));
+  const { base: baseRef, list: listOnly, skipFull } = parseArgs(process.argv.slice(2));
   const base = resolveBase(baseRef);
 
   const tracked = git('ls-files', '--cached', '--others', '--exclude-standard');
@@ -246,6 +248,10 @@ const main = () => {
   if (reason) {
     console.log(`Full run: ${reason}`);
     if (listOnly) return 0;
+    if (skipFull) {
+      console.log('Skipped: no Angular spec ran. CI runs them all on the PR.');
+      return 0;
+    }
     return runNg('Europe/Berlin', []) || runNg('America/Los_Angeles', laGlobs);
   }
   const laSpecs = specs.filter((s) => laGlobs.some((g) => path.posix.matchesGlob(s, g)));
