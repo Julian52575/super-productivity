@@ -17,9 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # PRs that only touch docs/** or Markdown skip the build, test and E2E jobs
-  # (Documentation Links covers them). The skip lives here rather than in
-  # paths-ignore so CI Gate still reports and can stay a required check.
+  # PRs that only touch docs/**, Markdown or other workflows skip the build, test
+  # and E2E jobs. This file still runs them: they are its only test. The skip
+  # lives here rather than in paths-ignore so CI Gate still reports and can stay
+  # a required check.
   # The lockfile and dependency checks ride along: as separate jobs they each
   # waited minutes for a GitHub-hosted runner to do seconds of work. The
   # output is written first, and the code jobs below use !cancelled(), so a
@@ -38,7 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect non-docs changes
+      - name: Detect code changes
         id: detect
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -61,7 +62,10 @@ jobs:
 
           # An empty diff runs everything rather than passing on nothing.
           code=true
-          if [ -n "${CHANGED_FILES}" ] && ! grep -Evq '^docs/|\.md$' <<< "${CHANGED_FILES}"; then
+          NON_CODE='^docs/|\.md$|^\.github/workflows/'
+          if [ -n "${CHANGED_FILES}" ] &&
+            ! grep -Evq "${NON_CODE}" <<< "${CHANGED_FILES}" &&
+            ! grep -Fxq '.github/workflows/ci.yml' <<< "${CHANGED_FILES}"; then
             code=false
           fi
 
@@ -209,7 +213,7 @@ jobs:
           retention-days: 1
 
   e2e:
-    name: E2E ${{ matrix.shard }}/4
+    name: E2E ${{ matrix.shard }}/${{ strategy.job-total }}
     needs: e2e-build
     # Explicit: the implicit success() also checks `changes`, whose dependency
     # checks may fail without blocking the E2E run.
@@ -219,7 +223,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Check out Git repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -236,6 +240,7 @@ jobs:
         uses: ./.github/actions/e2e-shard
         with:
           shard: ${{ matrix.shard }}
+          shards: ${{ strategy.job-total }}
       - name: 'Upload E2E results on failure'
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -350,8 +355,7 @@ jobs:
 
   # Single stable check to mark required in branch protection, so the split
   # and sharded jobs above can change without editing the protection rules.
-  # Skipped jobs (code jobs on docs-only PRs)
-  # count as passing.
+  # Skipped jobs (code jobs on PRs without code changes) count as passing.
   # always(), not !cancelled(): a skipped required check would count as passing.
   ci-gate:
     name: CI Gate

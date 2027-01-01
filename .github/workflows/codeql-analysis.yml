@@ -12,7 +12,9 @@ on:
     # The branches below must be a subset of the branches above
     branches: [master, release/*]
     paths-ignore:
-      - 'docs/wiki/**'
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/workflows/**'
 
   schedule:
     - cron: '0 3 * * 6'
