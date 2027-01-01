@@ -1,3 +1,4 @@
+# Not used on this fork: disabled in the repository settings.
 name: Auto Publish to Google Play on Release
 
 on:
