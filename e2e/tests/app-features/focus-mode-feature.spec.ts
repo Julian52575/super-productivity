@@ -65,8 +65,13 @@ test.describe('App Features - Focus Mode', () => {
     await firstTask.click({ button: 'right' });
     await expect(taskContextStartFocus).toBeAttached();
 
-    // Close context menu to unblock actions
-    await page.keyboard.press('Escape');
+    // The menu ignores Escape until it has focus, and its backdrop blocks clicks.
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.cdk-overlay-backdrop')).toHaveCount(0, {
+        timeout: 1000,
+      });
+    }).toPass({ timeout: 10000 });
 
     // Start focus mode via main button to avoid shortcut timing flakiness
     await mainFocusButton.click();
