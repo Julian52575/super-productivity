@@ -95,9 +95,9 @@ module.exports = function (config) {
       },
     },
     // The page is silent and answers no pings while it loads the full suite, which
-    // takes about 30s on a busy machine. Both limits apply, so keep them equal.
-    browserNoActivityTimeout: 60000,
-    pingTimeout: 60000,
+    // took 57s on a busy machine. Both limits apply, so keep them equal.
+    browserNoActivityTimeout: 75000,
+    pingTimeout: 75000,
     browserDisconnectTimeout: 5000, // time to wait after disconnection
     browserDisconnectTolerance: 2, // retry twice if disconnect occurs
     captureTimeout: 60000, // time to wait for browser to capture (60s for slower CI)
