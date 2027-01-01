@@ -1,8 +1,8 @@
 # Sourced by mise (mise.toml).
 
-# The Chrome that this project's Playwright pins; a value set by the user wins.
+# The Chrome that mise.toml pins; a value set by the user wins.
 if [ -z "${CHROME_BIN:-}" ]; then
-  _chrome="$(cd "${MISE_PROJECT_ROOT:-$PWD}" && node -p "require('playwright-core').chromium.executablePath()" 2>/dev/null || true)"
+  _chrome="$(find "$(mise where http:chrome 2>/dev/null || echo /nonexistent)" -maxdepth 2 -name chrome -type f 2>/dev/null || true)"
   if [ -x "$_chrome" ]; then
     export CHROME_BIN="$_chrome"
   fi
