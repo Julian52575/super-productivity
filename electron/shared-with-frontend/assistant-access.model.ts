@@ -15,6 +15,20 @@ export const ASSISTANT_ACCESS_SCOPES = [
 
 export type AssistantAccessScope = (typeof ASSISTANT_ACCESS_SCOPES)[number];
 
+/**
+ * Keeps only known scopes, in canonical order, and drops notes access when
+ * summary access is missing — notes are only reachable through a task read.
+ */
+export const normalizeScopes = (input: unknown): AssistantAccessScope[] => {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+  const requested = ASSISTANT_ACCESS_SCOPES.filter((scope) => input.includes(scope));
+  return requested.includes('tasks:read')
+    ? requested
+    : requested.filter((scope) => scope !== 'tasks:read_notes');
+};
+
 export interface AssistantAccessState {
   isEnabled: boolean;
   scopes: AssistantAccessScope[];

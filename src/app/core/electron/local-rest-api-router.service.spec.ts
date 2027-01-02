@@ -253,4 +253,15 @@ describe('LocalRestApiRouterService', () => {
       expect((response.body as any).error.code).toBe('INTERNAL_ERROR');
     });
   });
+
+  it('answers handle() without the Electron bridge', async () => {
+    (window as any).ea = undefined;
+    const routes = createFeatureRoutes(okResponse);
+    featureRoutes.push(routes);
+
+    expect(await service.handle(createRequest('GET', '/anything'))).toEqual(okResponse);
+
+    routes.handle.and.rejectWith(new Error('boom'));
+    expect((await service.handle(createRequest('GET', '/anything'))).status).toBe(500);
+  });
 });

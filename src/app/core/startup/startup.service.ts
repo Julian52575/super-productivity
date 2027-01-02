@@ -41,6 +41,7 @@ import { TrackingReminderService } from '../../features/tracking-reminder/tracki
 import { CapacitorPlatformService } from '../platform/capacitor-platform.service';
 import { alertDialog } from '../../util/native-dialogs';
 import { DataInitStateService } from '../data-init/data-init-state.service';
+import { AssistantWebBridgeService } from '../assistant-web-bridge/assistant-web-bridge.service';
 import { LocalRestApiRouterService } from '../electron/local-rest-api-router.service';
 import { CustomThemeService } from '../theme/custom-theme.service';
 import { UpdateCheckService } from '../update-check/update-check.service';
@@ -225,6 +226,7 @@ export class StartupService {
       // Chrome extension only works in web browser, not native mobile apps
       if (!this._platformService.isNative) {
         this._chromeExtensionInterfaceService.init();
+        this._injector.get(AssistantWebBridgeService).init();
       }
     }
   }

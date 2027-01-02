@@ -1,0 +1,60 @@
+<div class="assistant-access-settings">
+  <mat-checkbox
+    [checked]="bridge.access().isEnabled"
+    (change)="bridge.setEnabled($event.checked)"
+    >{{ T.GCF.MISC.ASSISTANT_WEB_ACCESS_ENABLED | translate }}</mat-checkbox
+  >
+  <p class="hint">{{ T.GCF.MISC.ASSISTANT_WEB_ACCESS_HINT | translate }}</p>
+
+  @if (bridge.access().isEnabled) {
+    <p
+      class="status"
+      [class.is-error]="isError()"
+      role="status"
+    >
+      @if (statusLabel(); as label) {
+        {{ label | translate }}
+      }
+    </p>
+
+    <h3 class="sub-section-heading">
+      {{ T.GCF.MISC.ASSISTANT_ACCESS_PERMISSIONS | translate }}
+    </h3>
+    @for (option of scopeOptions; track option.scope) {
+      <mat-checkbox
+        class="scope"
+        [checked]="bridge.access().scopes.includes(option.scope)"
+        [disabled]="
+          option.scope === 'tasks:read_notes' &&
+          !bridge.access().scopes.includes('tasks:read')
+        "
+        (change)="bridge.setScope(option.scope, $event.checked)"
+        >{{ option.label | translate }}</mat-checkbox
+      >
+    }
+
+    <h3 class="sub-section-heading">
+      {{ T.GCF.MISC.ASSISTANT_ACCESS_SETUP | translate }}
+    </h3>
+    <p class="hint">
+      {{ T.GCF.MISC.ASSISTANT_WEB_ACCESS_SETUP_CLAUDE_CODE | translate }}
+    </p>
+    <textarea
+      class="snippet"
+      readonly
+      rows="5"
+      [value]="setupCommand()"
+      (focus)="selectText($event)"
+      [attr.aria-label]="T.GCF.MISC.ASSISTANT_WEB_ACCESS_SETUP_CLAUDE_CODE | translate"
+    ></textarea>
+    <p class="hint">{{ T.GCF.MISC.ASSISTANT_WEB_ACCESS_KEY_HINT | translate }}</p>
+    <button
+      mat-stroked-button
+      color="primary"
+      type="button"
+      (click)="bridge.replaceKey()"
+    >
+      {{ T.GCF.MISC.ASSISTANT_ACCESS_KEY_REPLACE | translate }}
+    </button>
+  }
+</div>

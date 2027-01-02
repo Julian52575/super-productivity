@@ -40,6 +40,11 @@
                 "glob": "types.ts",
                 "input": "packages/plugin-api/src",
                 "output": "assets/plugin-api"
+              },
+              {
+                "glob": "bridge.cjs",
+                "input": "tools/mcp-web-bridge",
+                "output": "assets/mcp-web-bridge"
               }
             ],
             "styles": ["src/styles.scss"],

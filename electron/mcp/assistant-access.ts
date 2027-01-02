@@ -6,10 +6,10 @@ import { timingSafeEqualLenient } from '../crypto-utils';
 import { IPC } from '../shared-with-frontend/ipc-events.const';
 import { SimpleStoreKey } from '../shared-with-frontend/simple-store.const';
 import {
-  ASSISTANT_ACCESS_SCOPES,
   AssistantAccessCredentialResult,
   AssistantAccessScope,
   AssistantAccessState,
+  normalizeScopes,
 } from '../shared-with-frontend/assistant-access.model';
 import { loadSimpleStoreAll, saveSimpleStore } from '../simple-store';
 import { readSecretFile, writeSecretFile } from '../secure-file';
@@ -53,20 +53,6 @@ const getVerifierFilePath = (): string =>
 
 const hashCredential = (credential: string): Buffer =>
   createHash('sha256').update(credential, 'utf8').digest();
-
-/**
- * Keeps only known scopes, in canonical order, and drops notes access when
- * summary access is missing — notes are only reachable through a task read.
- */
-export const normalizeScopes = (input: unknown): AssistantAccessScope[] => {
-  if (!Array.isArray(input)) {
-    return [];
-  }
-  const requested = ASSISTANT_ACCESS_SCOPES.filter((scope) => input.includes(scope));
-  return requested.includes('tasks:read')
-    ? requested
-    : requested.filter((scope) => scope !== 'tasks:read_notes');
-};
 
 const toPersisted = (): PersistedSettings => ({ isEnabled, scopes: [...scopes] });
 
