@@ -53,7 +53,7 @@ export const parseEstimateMinutes = (value: unknown): number | undefined =>
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 
 /** `day` at `time` in this device's time zone, as a timestamp. */
-const toLocalTimestamp = (day: string, time: [number, number]): number => {
+export const toLocalTimestamp = (day: string, time: [number, number]): number => {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date, time[0], time[1]).getTime();
 };

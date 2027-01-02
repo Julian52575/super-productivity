@@ -234,6 +234,7 @@ test('only granted tools are listed', () => {
     'set_current_task',
     'stop_tracking',
   ]);
+  assert.deepEqual(names(['tasks:edit']), ['get_status', 'schedule_task', 'update_task']);
   assert.deepEqual(names(READ), [
     'get_status',
     'list_tasks',
@@ -253,6 +254,7 @@ test('every tool has a title and explicit behaviour hints', () => {
     ...READ,
     'tasks:read_notes',
     'tasks:capture',
+    'tasks:edit',
     'tasks:track',
   ]);
   for (const tool of all) {
@@ -331,6 +333,103 @@ test('arguments are validated strictly', async () => {
   );
   assert.equal(badTrackId.isError, true);
   assert.equal(calls.length, 0, 'nothing invalid may reach the renderer');
+});
+
+const EDIT = ['tasks:edit'];
+const EDIT_ROUTE = '/assistant/edit';
+
+/** Answers the task lookup, then the edit with `status`. */
+const fakeEdit = (status = 'updated') => {
+  const edits = [];
+  const forward = async (request) => {
+    if (request.path !== EDIT_ROUTE) {
+      return { status: 200, body: { ok: true, data: { id: 't1' } } };
+    }
+    edits.push(request);
+    return { status: 200, body: { ok: true, data: { status } } };
+  };
+  return { forward, edits };
+};
+
+test('the edit tools send only the validated change, marked as an MCP call', async () => {
+  const { forward, edits } = fakeEdit();
+  const run = (name, args) => tools.runTool(name, args, () => EDIT, forward);
+
+  const moved = await run('schedule_task', {
+    id: 't1',
+    dueDate: '2026-03-04',
+    dueTime: '09:30',
+  });
+  assert.deepEqual(moved.structuredContent, { id: 't1', status: 'updated' });
+  await run('schedule_task', { id: 't1', dueDate: null });
+  await run('update_task', {
+    id: 't1',
+    title: ' New ',
+    isDone: true,
+    estimateMinutes: 5,
+  });
+
+  assert.deepEqual(
+    edits.map((edit) => edit.body),
+    [
+      { id: 't1', schedule: { dueDate: '2026-03-04', dueTime: '09:30' } },
+      { id: 't1', schedule: { dueDate: null } },
+      { id: 't1', update: { title: 'New', isDone: true, estimateMinutes: 5 } },
+    ],
+  );
+  assert.ok(edits.every((edit) => edit.source === 'mcp'));
+});
+
+test('the edit tools reject invalid arguments before anything is changed', async () => {
+  const { forward, edits } = fakeEdit();
+  for (const [name, args] of [
+    ['schedule_task', { id: 't1' }],
+    ['schedule_task', { id: 't1', dueDate: '2026-02-30' }],
+    ['schedule_task', { id: 't1', dueDate: null, dueTime: '09:30' }],
+    ['schedule_task', { id: 't1', dueDate: '2026-03-04', dueTime: '25:00' }],
+    ['schedule_task', { id: '../x', dueDate: null }],
+    ['update_task', { id: 't1' }],
+    ['update_task', { id: 't1', title: '  ' }],
+    ['update_task', { id: 't1', isDone: 'yes' }],
+    ['update_task', { id: 't1', estimateMinutes: 0 }],
+    ['update_task', { id: 't1', notes: 'lost' }],
+  ]) {
+    const result = await tools.runTool(name, args, () => EDIT, forward);
+    assert.match(result.content[0].text, /^INVALID_ARGUMENTS/, JSON.stringify(args));
+  }
+  assert.equal(edits.length, 0);
+});
+
+test('a refused or uncertain edit says so', async () => {
+  const args = { id: 't1', isDone: true };
+  for (const status of ['LINKED_TASK', 'CALENDAR_TASK', 'APP_BUSY', 'HAS_SUBTASKS']) {
+    const { forward } = fakeEdit(status);
+    const result = await tools.runTool('update_task', args, () => EDIT, forward);
+    assert.equal(result.isError, true);
+    assert.ok(result.content[0].text.startsWith(status));
+  }
+  const timeout = async ({ path: route }) => {
+    if (route === EDIT_ROUTE) throw new tools.RendererTimeoutError();
+    return { status: 200, body: { ok: true, data: {} } };
+  };
+  const result = await tools.runTool('update_task', args, () => EDIT, timeout);
+  assert.match(result.content[0].text, /^OUTCOME_UNKNOWN/);
+});
+
+test('an edit permission revoked during the lookup stops the edit', async () => {
+  const { forward, edits } = fakeEdit();
+  let scopes = EDIT;
+  const result = await tools.runTool(
+    'update_task',
+    { id: 't1', isDone: true },
+    () => scopes,
+    async (request) => {
+      scopes = [];
+      return forward(request);
+    },
+  );
+  assert.match(result.content[0].text, /^NOT_PERMITTED/);
+  assert.equal(edits.length, 0);
 });
 
 test('get_task only returns notes with the notes scope', async () => {

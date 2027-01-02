@@ -17,7 +17,7 @@ const classify = (file) => {
   if (file === '.github/workflows/ci.yml') return 'app';
   if (/^docs\/|\.md$|^\.github\/workflows\//.test(file)) return 'none';
   // The web app or its specs import these.
-  if (/^electron\/(shared-with-frontend\/|electronAPI)/.test(file)) return 'app';
+  if (/^electron\/(shared-with-frontend\/|mcp\/|electronAPI)/.test(file)) return 'app';
   if (file.startsWith('android/app/src/test/resources/')) return 'app';
   if (/^(android|ios|electron|packages\/super-sync-server)\//.test(file)) return 'none';
   // The WebKit smoke spec runs in its own job, not in the shards.

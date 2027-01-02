@@ -41,6 +41,7 @@ export class FormlyAssistantWebAccessSettingsComponent extends FieldType<FormlyF
     { scope: 'tasks:read', label: T.GCF.MISC.ASSISTANT_ACCESS_SCOPE_READ },
     { scope: 'tasks:read_notes', label: T.GCF.MISC.ASSISTANT_ACCESS_SCOPE_READ_NOTES },
     { scope: 'tasks:capture', label: T.GCF.MISC.ASSISTANT_ACCESS_SCOPE_CAPTURE },
+    { scope: 'tasks:edit', label: T.GCF.MISC.ASSISTANT_ACCESS_SCOPE_EDIT },
     { scope: 'tasks:track', label: T.GCF.MISC.ASSISTANT_ACCESS_SCOPE_TRACK },
   ];
 

@@ -14,6 +14,7 @@ import {
   REPEAT_WEEKDAYS,
   validateCaptureSchedule,
 } from './capture-args';
+import { EDIT_TOOLS } from './mcp-edit-tools';
 import {
   DEFAULT_LIST_LIMIT,
   MAX_LIST_LIMIT,
@@ -49,8 +50,8 @@ import {
 /**
  * The assistant tools, mapped onto the renderer routes the local REST API
  * already has. Scopes, argument validation, field projection and size caps
- * all happen here in the main process, so a tool can never hand an assistant
- * more than its grant allows, whatever the route returns.
+ * all happen here, in the main process or in the web app's page, so a tool can
+ * never hand an assistant more than its grant allows, whatever the route returns.
  */
 
 // Re-exported so the HTTP layer and the forwarder only know this module.
@@ -644,6 +645,7 @@ const ALL_TOOLS: ToolSpec[] = [
   listProjects,
   listTags,
   createTask,
+  ...EDIT_TOOLS,
   setCurrentTask,
   stopTracking,
 ];

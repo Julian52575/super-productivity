@@ -10,6 +10,7 @@ export const ASSISTANT_ACCESS_SCOPES = [
   'tasks:read',
   'tasks:read_notes',
   'tasks:capture',
+  'tasks:edit',
   'tasks:track',
 ] as const;
 
@@ -61,3 +62,28 @@ export type AssistantCaptureResult =
       status: 'APP_BUSY' | 'PERSIST_DEGRADED' | 'OUTCOME_UNKNOWN' | 'TAG_NOT_FOUND';
       id?: string;
     };
+
+/** Internal renderer route for edits; reserved for MCP calls like the capture route. */
+export const ASSISTANT_EDIT_PATH = '/assistant/edit';
+
+/** Exactly one of the two, so that one call is one change the user can follow. */
+export interface AssistantEditRequest {
+  id: string;
+  /** `dueDate: null` removes the date; without `dueTime` a timed task keeps its time. */
+  schedule?: { dueDate: string; dueTime?: string } | { dueDate: null };
+  update?: { title?: string; isDone?: boolean; estimateMinutes?: number };
+}
+
+export type AssistantEditStatus =
+  | 'updated'
+  | 'APP_BUSY'
+  | 'PERSIST_DEGRADED'
+  | 'OUTCOME_UNKNOWN'
+  | 'TASK_NOT_FOUND'
+  | 'LINKED_TASK'
+  | 'CALENDAR_TASK'
+  | 'HAS_SUBTASKS';
+
+export interface AssistantEditResult {
+  status: AssistantEditStatus;
+}

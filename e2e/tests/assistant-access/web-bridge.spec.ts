@@ -125,6 +125,66 @@ test.describe('Assistant access in the web app', () => {
       .toBe('From the assistant');
   });
 
+  test('a task rescheduled and edited through the bridge keeps the changes', async ({
+    page,
+    workViewPage,
+    taskPage,
+  }) => {
+    await workViewPage.waitForTaskList();
+    await workViewPage.addTask('Plan the trip');
+    await expect(taskPage.getTaskByText('Plan the trip')).toBeVisible();
+
+    await page.context().grantPermissions(['local-network-access']);
+    await openPanel(page);
+    const key = await enableAccess(page, ['Read tasks', 'Reschedule, rename']);
+    assistant = new Assistant(key, new URL(page.url()).origin);
+    const findTask = async (title: string): Promise<Record<string, unknown>> => {
+      const { result } = await assistant!.callTool('list_tasks', { query: title });
+      return result.structuredContent?.tasks?.[0];
+    };
+    await expect
+      .poll(async () => (await findTask('Plan the trip'))?.id, { timeout: 20000 })
+      .toBeTruthy();
+    const { id } = await findTask('Plan the trip');
+
+    const day = new Date();
+    day.setDate(day.getDate() + 3);
+    const pad = (n: number): string => String(n).padStart(2, '0');
+    const dueDate = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
+    const moved = await assistant.callTool('schedule_task', { id, dueDate });
+    expect(moved.result.structuredContent.status).toBe('updated');
+    // Short syntax in a title from an assistant stays text.
+    const renamed = await assistant.callTool('update_task', {
+      id,
+      title: 'Book the trip #urgent',
+      estimateMinutes: 30,
+    });
+    expect(renamed.result.structuredContent.status).toBe('updated');
+
+    await page.goto('/#/tag/TODAY/tasks');
+    await page.reload();
+    await workViewPage.waitForTaskList();
+    await expect(taskPage.getTaskByText('trip')).toHaveCount(0);
+    const thirtyMinutes = 30 * 60 * 1000;
+    await expect
+      .poll(() => findTask('Book the trip #urgent'), { timeout: 20000 })
+      .toMatchObject({ id, dueDay: dueDate, timeEstimate: thirtyMinutes, tagIds: [] });
+
+    const timed = await assistant.callTool('schedule_task', {
+      id,
+      dueDate,
+      dueTime: '14:30',
+    });
+    expect(timed.result.structuredContent.status).toBe('updated');
+    day.setHours(14, 30, 0, 0);
+    expect((await findTask('Book the trip')).dueWithTime).toBe(day.getTime());
+
+    await page.goto('/#/planner');
+    await expect(page.getByText('Book the trip #urgent').first()).toBeVisible();
+    await page.screenshot({ path: '.tmp/e2e-test-results/assistant-rescheduled.png' });
+  });
+
   test('requests localhost only while switched on', async ({ page, workViewPage }) => {
     const calls: string[] = [];
     page.on('request', (req) => {

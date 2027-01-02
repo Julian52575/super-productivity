@@ -111,7 +111,7 @@ const validateDeadline = (
   return { deadlineDate, deadlineTime };
 };
 
-const validateEstimate = (value: unknown): number | undefined | string => {
+export const validateEstimate = (value: unknown): number | undefined | string => {
   if (value === undefined) return undefined;
   if (
     typeof value !== 'number' ||

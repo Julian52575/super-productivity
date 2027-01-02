@@ -6,10 +6,10 @@ import { McpToolDefinition, McpToolResult } from './mcp-protocol';
  * A tool's title and behaviour hints. A tool is open-world when it can reach
  * an issue tracker: an integration the user set up acts on a captured task as
  * on one added by hand, so capture is not, but starting a task can run issue
- * start actions (e.g. Jira transitions), so that is. A tool that edits
- * existing tasks would be too: two-way issue sync pushes those edits to linked
- * issues. A write is destructive when it can overwrite something; one that
- * only adds is not.
+ * start actions (e.g. Jira transitions), so that is. Editing existing tasks is
+ * not, because edits that would reach a linked issue or calendar are refused. A
+ * write is destructive when it can overwrite something; one that only adds is
+ * not.
  */
 export const describeTool = (
   title: string,
