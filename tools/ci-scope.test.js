@@ -31,6 +31,7 @@ test('app code, unknown paths and an empty diff run everything', () => {
 test('Electron files the web app imports count as app code', () => {
   assertEverything(['electron/shared-with-frontend/idle.const.ts']);
   assertEverything(['electron/electronAPI.d.ts']);
+  assertEverything(['electron/mcp/mcp-tools.ts']);
 });
 
 test('the web app and E2E specs import no file that runs nothing', () => {

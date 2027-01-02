@@ -4,9 +4,7 @@ const path = require('node:path');
 
 require('ts-node/register/transpile-only');
 
-const { JiraCapabilityRegistry } = require(
-  path.resolve(__dirname, 'jira-capability.ts'),
-);
+const { JiraCapabilityRegistry } = require(path.resolve(__dirname, 'jira-capability.ts'));
 
 test('rotates the Jira capability when a renderer document re-registers', () => {
   let counter = 0;

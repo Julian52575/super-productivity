@@ -8,6 +8,7 @@ import { PluginService } from '../../plugins/plugin.service';
 import { SyncWrapperService } from '../../imex/sync/sync-wrapper.service';
 import { BannerService } from '../banner/banner.service';
 import { UiHelperService } from '../../features/ui-helper/ui-helper.service';
+import { AssistantWebBridgeService } from '../assistant-web-bridge/assistant-web-bridge.service';
 import { ChromeExtensionInterfaceService } from '../chrome-extension-interface/chrome-extension-interface.service';
 import { ProjectService } from '../../features/project/project.service';
 import { TrackingReminderService } from '../../features/tracking-reminder/tracking-reminder.service';
@@ -152,6 +153,10 @@ describe('StartupService', () => {
         { provide: BannerService, useValue: bannerServiceSpy },
         { provide: UiHelperService, useValue: uiHelperServiceSpy },
         {
+          provide: AssistantWebBridgeService,
+          useValue: jasmine.createSpyObj('AssistantWebBridgeService', ['init']),
+        },
+        {
           provide: ChromeExtensionInterfaceService,
           useValue: chromeExtensionInterfaceServiceSpy,
         },
@@ -209,6 +214,7 @@ describe('StartupService', () => {
 
       // Deferred init hands the rating prompt off to RatePromptService.
       expect(ratePromptService.init).toHaveBeenCalled();
+      expect(TestBed.inject(AssistantWebBridgeService).init).toHaveBeenCalled();
 
       // Restore
       (window as any).BroadcastChannel = originalBroadcastChannel;

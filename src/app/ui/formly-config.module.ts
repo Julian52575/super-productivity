@@ -27,6 +27,7 @@ import { FormlySliderComponent } from './formly-slider/formly-slider.component';
 import { FormlyTagSelectionComponent } from './formly-tag-selection/formly-tag-selection.component';
 import { FormlyBtnComponent } from './formly-button/formly-btn.component';
 import { FormlyLocalRestApiSettingsComponent } from './formly-local-rest-api-settings/formly-local-rest-api-settings.component';
+import { FormlyAssistantWebAccessSettingsComponent } from './formly-assistant-web-access-settings/formly-assistant-web-access-settings.component';
 import { FormlyAssistantAccessSettingsComponent } from './formly-assistant-access-settings/formly-assistant-access-settings.component';
 import { FormlyLoginItemSettingComponent } from './formly-login-item-setting/formly-login-item-setting.component';
 import { FormlyImageInputComponent } from './formly-image-input/formly-image-input.component';
@@ -89,6 +90,11 @@ import { FormlyLabelledGroupWrapperComponent } from './formly-labelled-group/for
         {
           name: 'assistant-access-settings',
           component: FormlyAssistantAccessSettingsComponent,
+          wrappers: [],
+        },
+        {
+          name: 'assistant-web-access-settings',
+          component: FormlyAssistantWebAccessSettingsComponent,
           wrappers: [],
         },
         {

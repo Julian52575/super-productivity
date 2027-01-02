@@ -51,25 +51,26 @@ export class LocalRestApiRouterService {
     this._isInitialized = true;
 
     window.ea.onLocalRestApiRequest((payload) => {
-      void this._handleRequest(payload);
+      void this.handle(payload).then((response) =>
+        window.ea.sendLocalRestApiResponse(response),
+      );
     });
   }
 
-  private async _handleRequest(payload: LocalRestApiRequestPayload): Promise<void> {
-    let response: LocalRestApiResponsePayload;
-
+  /** Never rejects: a route that throws is answered with a 500. */
+  async handle(
+    payload: LocalRestApiRequestPayload,
+  ): Promise<LocalRestApiResponsePayload> {
     try {
-      response = await this._routeRequest(payload);
+      return await this._routeRequest(payload);
     } catch (error) {
-      response = createErrorResponse(
+      return createErrorResponse(
         payload.requestId,
         500,
         'INTERNAL_ERROR',
         error instanceof Error ? error.message : 'Unknown internal error',
       );
     }
-
-    window.ea.sendLocalRestApiResponse(response);
   }
 
   private async _routeRequest(

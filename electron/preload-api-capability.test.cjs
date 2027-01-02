@@ -7,10 +7,9 @@ require('ts-node/register/transpile-only');
 const { IPC } = require(
   path.resolve(__dirname, 'shared-with-frontend/ipc-events.const.ts'),
 );
-const {
-  createJiraPreloadApiConsumer,
-  toPayloadOnlyIpcListener,
-} = require(path.resolve(__dirname, 'shared-with-frontend/preload-api.ts'));
+const { createJiraPreloadApiConsumer, toPayloadOnlyIpcListener } = require(
+  path.resolve(__dirname, 'shared-with-frontend/preload-api.ts'),
+);
 
 test('renderer listeners receive payloads without the Electron event object', () => {
   const received = [];

@@ -47,6 +47,11 @@ export enum LS {
   // each browser shows it once. Settings › Sync & Backup keeps saying it.
   STORAGE_WARNING_SHOWN = 'SUP_STORAGE_WARNING_SHOWN',
 
+  // Assistant (MCP) access of the web app: switch, permissions and access key.
+  // Device-local on purpose: a synced grant would authorise assistants on
+  // devices the user never set up.
+  ASSISTANT_WEB_ACCESS = 'SUP_ASSISTANT_WEB_ACCESS',
+
   // Release tag the user already acted on in the desktop "update available"
   // banner, so each new version is announced at most once. Device-local on
   // purpose: other devices run other builds.

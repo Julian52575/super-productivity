@@ -98,10 +98,6 @@ test('issuing a capability to a new renderer document revokes stale image auth',
   assert.equal(typeof register(event), 'string');
 
   const requestHeaders = {};
-  applyJiraImageAuth(
-    'https://jira.example.com/jira/image.png',
-    requestHeaders,
-    'image',
-  );
+  applyJiraImageAuth('https://jira.example.com/jira/image.png', requestHeaders, 'image');
   assert.deepEqual(requestHeaders, {});
 });

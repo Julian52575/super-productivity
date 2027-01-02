@@ -4,7 +4,8 @@ import {
   MiscConfig,
 } from '../global-config.model';
 import { T } from '../../../t.const';
-import { IS_ELECTRON, IS_GNOME_WAYLAND } from '../../../app.constants';
+import { IS_ELECTRON, IS_GNOME_WAYLAND, IS_WEB_BROWSER } from '../../../app.constants';
+import { IS_NATIVE_PLATFORM } from '../../../util/is-native-platform';
 import { isValidSplitTime } from '../../../util/is-valid-split-time';
 import { isUpdateCheckPossible } from '../../../core/update-check/is-update-check-possible.util';
 import { LOGIN_ITEM_CHANNELS } from '../../../../../electron/shared-with-frontend/get-dist-channel';
@@ -78,7 +79,14 @@ export const MISC_SETTINGS_FORM_CFG: ConfigFormSection<MiscConfig> = {
             type: 'assistant-access-settings',
           },
         ]
-      : []) as LimitedFormlyFieldConfig<MiscConfig>[]),
+      : IS_WEB_BROWSER && !IS_NATIVE_PLATFORM
+        ? [
+            {
+              // Keyless: kept in this browser only, never in the synced config.
+              type: 'assistant-web-access-settings',
+            },
+          ]
+        : []) as LimitedFormlyFieldConfig<MiscConfig>[]),
     // Hidden on channels that self-update (store/snap builds); the value still
     // syncs like the rest of misc config, it just has no effect there.
     ...((isUpdateCheckPossible()
